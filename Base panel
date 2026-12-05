@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everwinter Base Manager v1.4</title>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --panel: #121b26;
+      --panel-2: #182433;
+      --border: #27384d;
+      --text: #e6eef7;
+      --muted: #8fa3b8;
+      --accent: #56b6f7;
+      --accent-2: #7ce8c3;
+      --warn: #f5b942;
+      --danger: #ef5350;
+      --ok: #4cd97b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #132030 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      background: rgba(86, 182, 247, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(86, 182, 247, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 11px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #2b82c9, #1f639e);
+      border-color: #4ea8f0;
+      color: #fff;
+    }
+
+    button.warn-btn {
+      background: rgba(245, 185, 66, 0.14);
+      border-color: rgba(245, 185, 66, 0.45);
+      color: var(--warn);
+    }
+
+    button.danger-btn {
+      background: rgba(239, 83, 80, 0.14);
+      border-color: rgba(239, 83, 80, 0.45);
+      color: #ff8a87;
+    }
+
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .grid-stats-main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grid-stats-infra {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stat-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .stat-delta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .pos { color: var(--ok); background: rgba(76, 217, 123, 0.12); }
+    .neg { color: #ff8a87; background: rgba(239, 83, 80, 0.14); }
+    .neu { color: var(--muted); background: rgba(143, 163, 184, 0.12); }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .bar-wrap {
+      height: 7px;
+      background: #0b121a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    .adjust-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .adjust-row button {
+      padding: 4px 9px;
+      font-size: 0.8rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(39, 56, 77, 0.65);
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .days-grid { grid-template-columns: 1fr; }
+    }
+
+    .day-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .day-box.active-day {
+      border-color: var(--accent);
+    }
+
+    .phases-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .phase-pill {
+      text-align: center;
+      padding: 5px 4px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      background: #0d1520;
+      border: 1px solid #223246;
+      color: var(--muted);
+    }
+
+    .phase-pill.current {
+      background: rgba(86, 182, 247, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .phase-pill.done {
+      opacity: 0.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .pill-tag {
+      font-size: 0.73rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(124, 232, 195, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(124, 232, 195, 0.3);
+      margin-left: 6px;
+    }
+
+    .log-box {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .player-locked .dm-only {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="appRoot">
+    <!-- Topbar & Phase Controls -->
+    <div class="topbar">
+      <div class="title-group">
+        <h1>❄️ Everwinter Base Manager <span class="badge">v1.4</span></h1>
+        <div class="sub" id="clockSubtitle">Ngày 1 • Phase 1/4 (Sáng) • 1 ngày = 4 phase</div>
+      </div>
+      <div class="controls-row dm-only">
+        <button id="btnPrevPhase" onclick="stepPhase(-1)">◀ -1 Phase</button>
+        <button class="primary" id="btnNextPhase" onclick="stepPhase(1)">+1 Phase ▶</button>
+        <button onclick="exportState()">💾 Backup JSON</button>
+        <button onclick="document.getElementById('importFile').click()">📂 Nạp JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importState(event)" />
+        <button class="danger-btn" onclick="resetDemo()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Room & Role Bar -->
+    <div class="sync-bar">
+      <span><span class="status-dot"></span><strong>Phòng:</strong></span>
+      <input id="roomInput" value="EVERWINTER-01" style="width: 155px;" onchange="changeRoom(this.value)" />
+      <span class="dm-only">
+        <button onclick="quickRoom('EVERWINTER-01')">EVERWINTER-01</button>
+        <button onclick="quickRoom('SAPA-CAMP')">SAPA-CAMP</button>
+        <button onclick="randomRoom()">🎲 Mã ngẫu nhiên</button>
+      </span>
+      <button onclick="copyRoomCode()">📋 Copy mã</button>
+      <span style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+        <strong>Vai trò:</strong>
+        <select id="roleSelect" onchange="setRole(this.value)">
+          <option value="DM">👑 DM (Chỉnh sửa)</option>
+          <option value="PLAYER">🛡️ Player (Chỉ xem)</option>
+        </select>
+      </span>
+    </div>
+
+    <!-- 4 Variable Daily Stats -->
+    <div class="grid-stats-main" id="dailyStatsGrid"></div>
+
+    <!-- Infrastructure / Static or Special Stats -->
+    <div class="grid-stats-infra" id="infraStatsGrid"></div>
+
+    <!-- Daily Variation Breakdown + 3-Day Phase Tracker -->
+    <div class="two-col">
+      <div class="card">
+        <h2>
+          <span>📊 Biến Thiên Theo Ngày (Chỉ Số Biến Động)</span>
+          <span class="sub">Tự động theo dân số, thiếu giường, công trình &amp; buff/debuff</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Chỉ số</th>
+              <th>Dân / Giường</th>
+              <th>Công trình</th>
+              <th>Buff/Debuff</th>
+              <th>Tổng / Ngày</th>
+            </tr>
+          </thead>
+          <tbody id="variationTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>🗓️ Lịch Trình 3 Ngày (12 Phase)</span>
+          <span class="sub" id="totalPhaseLabel">Phase #1</span>
+        </h2>
+        <div class="days-grid" id="threeDaysGrid"></div>
+      </div>
+    </div>
+
+    <!-- Modules + Buff/Debuff/Farming Tracker -->
+    <div class="two-col">
+      <!-- Facilities / Modules -->
+      <div class="card">
+        <h2>
+          <span>🏗️ Cơ Sở Vật Chất (Modules)</span>
+          <span class="sub">Bật/tắt để tính tài nguyên &amp; chỉ số</span>
+        </h2>
+        <div class="form-grid dm-only">
+          <input id="modName" placeholder="Tên công trình (VD: Greenhouse)" />
+          <input id="modWater" type="number" step="any" placeholder="Water/ngày" />
+          <input id="modFuel" type="number" step="any" placeholder="Fuel/ngày" />
+          <input id="modSan" type="number" step="any" placeholder="Sanitation/ngày" />
+          <input id="modMorale" type="number" step="any" placeholder="Morale/ngày" />
+          <input id="modBeds" type="number" step="any" placeholder="+Beds" />
+          <input id="modHeat" type="number" step="any" placeholder="+Heat Level" />
+          <input id="modDef" type="number" step="any" placeholder="+Base DEF" />
+          <button class="primary" onclick="addModule()">+ Thêm</button>
+        </div>
+        <div class="item-list" id="modulesList"></div>
+      </div>
+
+      <!-- Timed Buff / Debuff / Farming Tracker -->
+      <div class="card">
+        <h2>
+          <span>⏳ Buff / Debuff / Trồng Trọt Có Thời Hạn</span>
+          <span class="sub">Đếm lùi theo Phase (4 phase = 1 ngày)</span>
+        </h2>
+        <div class="form-grid dm-only">
+          <input id="effName" placeholder="Tên (VD: Trồng Khoai / Bão Tuyết)" />
+          <select id="effType">
+            <option value="Farming">🌱 Trồng trọt</option>
+            <option value="Buff">✨ Buff</option>
+            <option value="Debuff">☠️ Debuff</option>
+          </select>
+          <input id="effPhases" type="number" min="1" value="8" placeholder="Số phase" title="Số phase còn lại" />
+          <input id="effWater" type="number" step="any" placeholder="Water/ngày" />
+          <input id="effFuel" type="number" step="any" placeholder="Fuel/ngày" />
+          <input id="effSan" type="number" step="any" placeholder="Sanitation/ngày" />
+          <input id="effMorale" type="number" step="any" placeholder="Morale/ngày" />
+          <input id="effHeat" type="number" step="any" placeholder="+/- Heat" />
+          <input id="effDef" type="number" step="any" placeholder="+/- DEF" />
+          <input id="effBeds" type="number" step="any" placeholder="+/- Beds" />
+          <button class="primary" onclick="addEffect()">+ Thêm</button>
+        </div>
+        <div class="item-list" id="effectsList"></div>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="card">
+      <h2><span>📜 Nhật Ký Thay Đổi</span></h2>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const PHASE_NAMES = ["Sáng", "Trưa", "Chiều", "Đêm"];
+    const SANITATION_MAX = 20;
+    const MORALE_MAX = 20;
+
+    function defaultState() {
+      return {
+        room: "EVERWINTER-01",
+        role: "DM",
+        totalPhase: 0, // 0-indexed: day = floor(totalPhase/4)+1, phase = (totalPhase%4)+1
+        stats: {
+          water: 120,
+          fuel: 80,
+          sanitation: 14,
+          morale: 15,
+          population: 6,
+          beds: 5,
+          heatLevel: 2,
+          baseDef: 10,
+          baseHp: 100,
+          baseMaxHp: 100
+        },
+        modules: [
+          { id: 1, name: "Outhouse", active: true, water: -10, fuel: 0, sanitation: 3, morale: 0, beds: 0, heatLevel: 0, baseDef: 0 },
+          { id: 2, name: "Lò Sưởi Trung Tâm", active: true, water: 0, fuel: -8, sanitation: 0, morale: 2, beds: 0, heatLevel: 2, baseDef: 0 },
+          { id: 3, name: "Rào Gỗ Gia Cố", active: true, water: 0, fuel: 0, sanitation: 0, morale: 0, beds: 0, heatLevel: 0, baseDef: 4 }
+        ],
+        effects: [
+          { id: 1, name: "Vườn Nấm Băng", type: "Farming", phasesLeft: 12, water: -2, fuel: 0, sanitation: 0, morale: 1, heatLevel: 0, baseDef: 0, beds: 0 },
+          { id: 2, name: "Đêm Giá Rét", type: "Debuff", phasesLeft: 4, water: 0, fuel: -4, sanitation: 0, morale: -1, heatLevel: -1, baseDef: 0, beds: 0 }
+        ],
+        historyStack: [],
+        logs: ["Khởi tạo Everwinter Base Manager v1.4."]
+      };
+    }
+
+    let state = loadInitial();
+
+    function storageKey(room) {
+      return "everwinter_v14_" + (room || "DEFAULT").trim().toUpperCase();
+    }
+
+    function loadInitial() {
+      const savedRoom = localStorage.getItem("everwinter_v14_active_room") || "EVERWINTER-01";
+      const raw = localStorage.getItem(storageKey(savedRoom));
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          return { ...defaultState(), ...parsed, room: savedRoom };
+        } catch (e) {}
+      }
+      const d = defaultState();
+      d.room = savedRoom;
+      return d;
+    }
+
+    function saveState() {
+      localStorage.setItem("everwinter_v14_active_room", state.room);
+      localStorage.setItem(storageKey(state.room), JSON.stringify(state));
+    }
+
+    function addLog(msg) {
+      const day = Math.floor(state.totalPhase / 4) + 1;
+      const p = (state.totalPhase % 4) + 1;
+      state.logs.unshift(`[N${day}·P${p}] ${msg}`);
+      if (state.logs.length > 40) state.logs.length = 40;
+    }
+
+    // Effective beds, heat, def from base + active modules + active effects
+    function getDerivedTotals() {
+      let modBeds = 0, modHeat = 0, modDef = 0;
+      let modWater = 0, modFuel = 0, modSan = 0, modMorale = 0;
+
+      for (const m of state.modules) {
+        if (!m.active) continue;
+        modWater += Number(m.water) || 0;
+        modFuel += Number(m.fuel) || 0;
+        modSan += Number(m.sanitation) || 0;
+        modMorale += Number(m.morale) || 0;
+        modBeds += Number(m.beds) || 0;
+        modHeat += Number(m.heatLevel) || 0;
+        modDef += Number(m.baseDef) || 0;
+      }
+
+      let effBeds = 0, effHeat = 0, effDef = 0;
+      let effWater = 0, effFuel = 0, effSan = 0, effMorale = 0;
+
+      for (const ef of state.effects) {
+        if ((ef.phasesLeft || 0) <= 0) continue;
+        effWater += Number(ef.water) || 0;
+        effFuel += Number(ef.fuel) || 0;
+        effSan += Number(ef.sanitation) || 0;
+        effMorale += Number(ef.morale) || 0;
+        effBeds += Number(ef.beds) || 0;
+        effHeat += Number(ef.heatLevel) || 0;
+        effDef += Number(ef.baseDef) || 0;
+      }
+
+      const totalBeds = Math.max(0, (Number(state.stats.beds) || 0) + modBeds + effBeds);
+      const pop = Math.max(0, Number(state.stats.population) || 0);
+      const missingBeds = Math.max(0, pop - totalBeds);
+      // Every 2 missing beds / day -> -1 morale (round up)
+      const missingBedMoralePenalty = -Math.ceil(missingBeds / 2);
+
+      // Population consumption: -5 water / person / day, -ceil(pop/2) sanitation / day
+      const popWater = -5 * pop;
+      const popSan = -Math.ceil(pop / 2);
+
+      const daily = {
+        water: {
+          popOrBed: popWater,
+          modules: modWater,
+          effects: effWater,
+          total: popWater + modWater + effWater
+        },
+        fuel: {
+          popOrBed: 0,
+          modules: modFuel,
+          effects: effFuel,
+          total: modFuel + effFuel
+        },
+        sanitation: {
+          popOrBed: popSan,
+          modules: modSan,
+          effects: effSan,
+          total: popSan + modSan + effSan
+        },
+        morale: {
+          popOrBed: missingBedMoralePenalty,
+          modules: modMorale,
+          effects: effMorale,
+          total: missingBedMoralePenalty + modMorale + effMorale
+        }
+      };
+
+      return {
+        totalBeds,
+        missingBeds,
+        missingBedMoralePenalty,
+        totalHeat: (Number(state.stats.heatLevel) || 0) + modHeat + effHeat,
+        totalDef: (Number(state.stats.baseDef) || 0) + modDef + effDef,
+        daily
+      };
+    }
+
+    function clampStats() {
+      state.stats.water = Math.max(0, Number(state.stats.water.toFixed(2)));
+      state.stats.fuel = Math.max(0, Number(state.stats.fuel.toFixed(2)));
+      state.stats.sanitation = Math.max(0, Math.min(SANITATION_MAX, Number(state.stats.sanitation.toFixed(2))));
+      state.stats.morale = Math.max(0, Math.min(MORALE_MAX, Number(state.stats.morale.toFixed(2))));
+      state.stats.baseHp = Math.max(0, Math.min(state.stats.baseMaxHp || 100, Number(state.stats.baseHp) || 0));
+    }
+
+    function snapshotForUndo() {
+      return JSON.parse(JSON.stringify({
+        totalPhase: state.totalPhase,
+        stats: state.stats,
+        effects: state.effects
+      }));
+    }
+
+    function stepPhase(delta) {
+      if (state.role !== "DM") return;
+      if (delta < 0) {
+        if (!state.historyStack.length) return;
+        const prev = state.historyStack.pop();
+        state.totalPhase = prev.totalPhase;
+        state.stats = prev.stats;
+        state.effects = prev.effects;
+        addLog("Lùi lại 1 phase (hoàn tác biến động & thời hạn).");
+        saveState();
+        render();
+        return;
+      }
+
+      // Advance +1 phase (1/4 of a day)
+      state.historyStack.push(snapshotForUndo());
+      if (state.historyStack.length > 30) state.historyStack.shift();
+
+      const { daily } = getDerivedTotals();
+      state.totalPhase += 1;
+
+      // Apply 1/4 day change per phase
+      state.stats.water += daily.water.total / 4;
+      state.stats.fuel += daily.fuel.total / 4;
+      state.stats.sanitation += daily.sanitation.total / 4;
+      state.stats.morale += daily.morale.total / 4;
+      clampStats();
+
+      // Decrement active timed effects/farming
+      for (const ef of state.effects) {
+        if (ef.phasesLeft > 0) {
+          ef.phasesLeft -= 1;
+        }
+      }
+
+      const day = Math.floor(state.totalPhase / 4) + 1;
+      const p = (state.totalPhase % 4) + 1;
+      addLog(`Tiến tới Ngày ${day} • Phase ${p}/4 (${PHASE_NAMES[p - 1]}).`);
+      saveState();
+      render();
+    }
+
+    function adjustStat(key, amount) {
+      if (state.role !== "DM") return;
+      state.stats[key] = (Number(state.stats[key]) || 0) + amount;
+      clampStats();
+      addLog(`Chỉnh ${key} ${amount >= 0 ? "+" + amount : amount} → ${state.stats[key]}.`);
+      saveState();
+      render();
+    }
+
+    function setStatDirect(key, val) {
+      if (state.role !== "DM") return;
+      state.stats[key] = Number(val) || 0;
+      clampStats();
+      saveState();
+      render();
+    }
+
+    function addModule() {
+      if (state.role !== "DM") return;
+      const name = document.getElementById("modName").value.trim();
+      if (!name) return;
+      state.modules.push({
+        id: Date.now(),
+        name,
+        active: true,
+        water: Number(document.getElementById("modWater").value) || 0,
+        fuel: Number(document.getElementById("modFuel").value) || 0,
+        sanitation: Number(document.getElementById("modSan").value) || 0,
+        morale: Number(document.getElementById("modMorale").value) || 0,
+        beds: Number(document.getElementById("modBeds").value) || 0,
+        heatLevel: Number(document.getElementById("modHeat").value) || 0,
+        baseDef: Number(document.getElementById("modDef").value) || 0
+      });
+      document.getElementById("modName").value = "";
+      addLog(`Thêm công trình: ${name}.`);
+      saveState();
+      render();
+    }
+
+    function toggleModule(id) {
+      if (state.role !== "DM") return;
+      const m = state.modules.find(x => x.id === id);
+      if (!m) return;
+      m.active = !m.active;
+      addLog(`${m.active ? "Bật" : "Tắt"} công trình "${m.name}".`);
+      saveState();
+      render();
+    }
+
+    function deleteModule(id) {
+      if (state.role !== "DM") return;
+      state.modules = state.modules.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function addEffect() {
+      if (state.role !== "DM") return;
+      const name = document.getElementById("effName").value.trim();
+      if (!name) return;
+      const phasesLeft = Math.max(1, Number(document.getElementById("effPhases").value) || 4);
+      state.effects.push({
+        id: Date.now(),
+        name,
+        type: document.getElementById("effType").value,
+        phasesLeft,
+        water: Number(document.getElementById("effWater").value) || 0,
+        fuel: Number(document.getElementById("effFuel").value) || 0,
+        sanitation: Number(document.getElementById("effSan").value) || 0,
+        morale: Number(document.getElementById("effMorale").value) || 0,
+        heatLevel: Number(document.getElementById("effHeat").value) || 0,
+        baseDef: Number(document.getElementById("effDef").value) || 0,
+        beds: Number(document.getElementById("effBeds").value) || 0
+      });
+      document.getElementById("effName").value = "";
+      addLog(`Thêm ${name} (${phasesLeft} phase).`);
+      saveState();
+      render();
+    }
+
+    function adjustEffectPhases(id, delta) {
+      if (state.role !== "DM") return;
+      const ef = state.effects.find(x => x.id === id);
+      if (!ef) return;
+      ef.phasesLeft = Math.max(0, (ef.phasesLeft || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function deleteEffect(id) {
+      if (state.role !== "DM") return;
+      state.effects = state.effects.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function fmtDelta(v) {
+      const n = Number(v.toFixed(2));
+      if (n > 0) return `<span class="stat-delta pos">+${n}/ngày</span>`;
+      if (n < 0) return `<span class="stat-delta neg">${n}/ngày</span>`;
+      return `<span class="stat-delta neu">0/ngày</span>`;
+    }
+
+    function render() {
+      const root = document.getElementById("appRoot");
+      root.classList.toggle("player-locked", state.role === "PLAYER");
+      document.getElementById("roleSelect").value = state.role;
+      document.getElementById("roomInput").value = state.room;
+      document.getElementById("btnPrevPhase").disabled = state.historyStack.length === 0;
+
+      const day = Math.floor(state.totalPhase / 4) + 1;
+      const phaseIdx = state.totalPhase % 4;
+      const phaseNum = phaseIdx + 1;
+      document.getElementById("clockSubtitle").textContent =
+        `Ngày ${day} • Phase ${phaseNum}/4 (${PHASE_NAMES[phaseIdx]}) • 1 ngày = 4 phase`;
+      document.getElementById("totalPhaseLabel").textContent = `Tổng Phase: #${state.totalPhase + 1}`;
+
+      const derived = getDerivedTotals();
+
+      // 1. 4 Daily Variable Stats (English (Tiếng Việt))
+      const dailyCards = [
+        {
+          key: "water",
+          label: "Water (Nước)",
+          val: state.stats.water,
+          maxText: "Không giới hạn",
+          pct: Math.min(100, (state.stats.water / 150) * 100),
+          delta: derived.daily.water.total,
+          sub: `Tiêu hao dân: ${derived.daily.water.popOrBed}/ngày`
+        },
+        {
+          key: "fuel",
+          label: "Fuel (Nhiên liệu)",
+          val: state.stats.fuel,
+          maxText: "Không giới hạn",
+          pct: Math.min(100, (state.stats.fuel / 120) * 100),
+          delta: derived.daily.fuel.total,
+          sub: `Công trình & hiệu ứng: ${derived.daily.fuel.modules + derived.daily.fuel.effects}/ngày`
+        },
+        {
+          key: "sanitation",
+          label: "Sanitation (Vệ sinh)",
+          val: state.stats.sanitation,
+          maxText: `Max ${SANITATION_MAX}`,
+          pct: (state.stats.sanitation / SANITATION_MAX) * 100,
+          delta: derived.daily.sanitation.total,
+          sub: `Dân số (${state.stats.population}): ${derived.daily.sanitation.popOrBed}/ngày`
+        },
+        {
+          key: "morale",
+          label: "Morale (Tinh thần)",
+          val: state.stats.morale,
+          maxText: `Max ${MORALE_MAX}`,
+          pct: (state.stats.morale / MORALE_MAX) * 100,
+          delta: derived.daily.morale.total,
+          sub: `Thiếu ${derived.missingBeds} giường → ${derived.missingBedMoralePenalty} Morale/ngày`
+        }
+      ];
+
+      document.getElementById("dailyStatsGrid").innerHTML = dailyCards.map(c => `
+        <div class="card">
+          <div class="card-header">
+            <span class="stat-name">${c.label}</span>
+            ${fmtDelta(c.delta)}
+          </div>
+          <div class="stat-val">${Number(c.val.toFixed(1))} <span style="font-size:0.78rem; color:var(--muted); font-weight:500;">/ ${c.maxText}</span></div>
+          <div class="stat-sub">${c.sub}</div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${Math.max(0, Math.min(100, c.pct))}%"></div></div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('${c.key}', -5)">-5</button>
+            <button onclick="adjustStat('${c.key}', -1)">-1</button>
+            <button onclick="adjustStat('${c.key}', 1)">+1</button>
+            <button onclick="adjustStat('${c.key}', 5)">+5</button>
+          </div>
+        </div>
+      `).join("");
+
+      // 2. Infrastructure / Static or Special Stats (English (Tiếng Việt))
+      document.getElementById("infraStatsGrid").innerHTML = `
+        <div class="card">
+          <div class="card-header"><span class="stat-name">Population (Dân số)</span></div>
+          <div class="stat-val">${state.stats.population}</div>
+          <div class="stat-sub">-5 Water &amp; -${Math.ceil(state.stats.population / 2)} Sanitation/ngày</div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('population', -1)">-1</button>
+            <button onclick="adjustStat('population', 1)">+1</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="stat-name">Beds (Giường ngủ)</span></div>
+          <div class="stat-val">${derived.totalBeds} <span style="font-size:0.8rem; color:var(--muted)">(Gốc ${state.stats.beds})</span></div>
+          <div class="stat-sub">Thiếu ${derived.missingBeds} giường so với dân số</div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('beds', -1)">Gốc -1</button>
+            <button onclick="adjustStat('beds', 1)">Gốc +1</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="stat-name">Heat Level (Kháng lạnh)</span></div>
+          <div class="stat-val">${derived.totalHeat} <span style="font-size:0.8rem; color:var(--muted)">(Gốc ${state.stats.heatLevel})</span></div>
+          <div class="stat-sub">Tổng từ nền + công trình + hiệu ứng</div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('heatLevel', -1)">Gốc -1</button>
+            <button onclick="adjustStat('heatLevel', 1)">Gốc +1</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="stat-name">Base DEF (Phòng thủ căn cứ)</span></div>
+          <div class="stat-val">${derived.totalDef} <span style="font-size:0.8rem; color:var(--muted)">(Gốc ${state.stats.baseDef})</span></div>
+          <div class="stat-sub">Tổng từ nền + công trình + hiệu ứng</div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('baseDef', -1)">Gốc -1</button>
+            <button onclick="adjustStat('baseDef', 1)">Gốc +1</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="stat-name">Base HP (Máu căn cứ)</span></div>
+          <div class="stat-val">${state.stats.baseHp} <span style="font-size:0.8rem; color:var(--muted)">/ ${state.stats.baseMaxHp}</span></div>
+          <div class="stat-sub">HP tối đa: <input type="number" class="dm-only" style="width:68px; padding:2px 6px;" value="${state.stats.baseMaxHp}" onchange="setStatDirect('baseMaxHp', this.value)" /></div>
+          <div class="adjust-row dm-only">
+            <button onclick="adjustStat('baseHp', -10)">-10</button>
+            <button onclick="adjustStat('baseHp', 10)">+10</button>
+          </div>
+        </div>
+      `;
+
+      // 3. Variation Table (ONLY variable daily stats: Water, Fuel, Sanitation, Morale)
+      const varRows = [
+        { name: "Water (Nước)", d: derived.daily.water },
+        { name: "Fuel (Nhiên liệu)", d: derived.daily.fuel },
+        { name: "Sanitation (Vệ sinh)", d: derived.daily.sanitation },
+        { name: "Morale (Tinh thần)", d: derived.daily.morale }
+      ];
+      document.getElementById("variationTableBody").innerHTML = varRows.map(r => `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.d.popOrBed}</td>
+          <td>${r.d.modules}</td>
+          <td>${r.d.effects}</td>
+          <td><strong>${r.d.total >= 0 ? "+" + r.d.total : r.d.total}/ngày</strong></td>
+        </tr>
+      `).join("");
+
+      // 4. 3-Day Phase Grid
+      const currentDay = Math.floor(state.totalPhase / 4) + 1;
+      let daysHtml = "";
+      for (let offset = 0; offset < 3; offset++) {
+        const dNum = currentDay + offset;
+        const dayStartPhase = (dNum - 1) * 4;
+        let pills = "";
+        for (let p = 0; p < 4; p++) {
+          const absP = dayStartPhase + p;
+          const cls = absP === state.totalPhase
+            ? "phase-pill current"
+            : absP < state.totalPhase
+              ? "phase-pill done"
+              : "phase-pill";
+          pills += `<div class="${cls}">P${p + 1}·${PHASE_NAMES[p]}</div>`;
+        }
+        daysHtml += `
+          <div class="day-box ${offset === 0 ? "active-day" : ""}">
+            <strong>Ngày ${dNum}</strong> ${offset === 0 ? '<span class="pill-tag">Hiện tại</span>' : ""}
+            <div class="phases-row">${pills}</div>
+          </div>
+        `;
+      }
+      document.getElementById("threeDaysGrid").innerHTML = daysHtml;
+
+      // 5. Modules list
+      document.getElementById("modulesList").innerHTML = state.modules.map(m => {
+        const tags = [
+          m.water ? `W ${m.water > 0 ? "+" + m.water : m.water}` : "",
+          m.fuel ? `F ${m.fuel > 0 ? "+" + m.fuel : m.fuel}` : "",
+          m.sanitation ? `San ${m.sanitation > 0 ? "+" + m.sanitation : m.sanitation}` : "",
+          m.morale ? `Morale ${m.morale > 0 ? "+" + m.morale : m.morale}` : "",
+          m.beds ? `+${m.beds} Beds` : "",
+          m.heatLevel ? `+${m.heatLevel} Heat` : "",
+          m.baseDef ? `+${m.baseDef} DEF` : ""
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${m.name}</strong>
+              <span class="pill-tag">${m.active ? "Đang bật" : "Đã tắt"}</span>
+              <div class="sub">${tags || "Không có chỉ số cộng thêm"}</div>
+            </div>
+            <div class="controls-row dm-only">
+              <button onclick="toggleModule(${m.id})">${m.active ? "Tắt" : "Bật"}</button>
+              <button class="danger-btn" onclick="deleteModule(${m.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="sub">Chưa có công trình nào.</div>`;
+
+      // 6. Effects / Buff / Debuff / Farming list
+      document.getElementById("effectsList").innerHTML = state.effects.map(ef => {
+        const daysLeft = (ef.phasesLeft / 4).toFixed(1);
+        const tags = [
+          ef.water ? `W ${ef.water > 0 ? "+" + ef.water : ef.water}/ng` : "",
+          ef.fuel ? `F ${ef.fuel > 0 ? "+" + ef.fuel : ef.fuel}/ng` : "",
+          ef.sanitation ? `San ${ef.sanitation > 0 ? "+" + ef.sanitation : ef.sanitation}/ng` : "",
+          ef.morale ? `Morale ${ef.morale > 0 ? "+" + ef.morale : ef.morale}/ng` : "",
+          ef.heatLevel ? `${ef.heatLevel > 0 ? "+" + ef.heatLevel : ef.heatLevel} Heat` : "",
+          ef.baseDef ? `${ef.baseDef > 0 ? "+" + ef.baseDef : ef.baseDef} DEF` : "",
+          ef.beds ? `${ef.beds > 0 ? "+" + ef.beds : ef.beds} Beds` : ""
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="item-row">
+            <div>
+              <strong>${ef.name}</strong>
+              <span class="pill-tag">${ef.type}</span>
+              <span class="pill-tag">${ef.phasesLeft > 0 ? `Còn ${ef.phasesLeft} phase (~${daysLeft} ngày)` : "Hết hạn"}</span>
+              <div class="sub">${tags || "Theo dõi tiến độ"}</div>
+            </div>
+            <div class="controls-row dm-only">
+              <button onclick="adjustEffectPhases(${ef.id}, -1)">-1p</button>
+              <button onclick="adjustEffectPhases(${ef.id}, 1)">+1p</button>
+              <button class="danger-btn" onclick="deleteEffect(${ef.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="sub">Chưa có buff/debuff/cây trồng nào.</div>`;
+
+      // 7. Logs
+      document.getElementById("logBox").innerHTML = state.logs.map(l => `<div>${l}</div>`).join("");
+    }
+
+    function changeRoom(val) {
+      const clean = (val || "EVERWINTER-01").trim().toUpperCase();
+      state.room = clean;
+      const existing = localStorage.getItem(storageKey(clean));
+      if (existing) {
+        try {
+          state = { ...defaultState(), ...JSON.parse(existing), room: clean };
+        } catch (e) {}
+      }
+      saveState();
+      render();
+    }
+
+    function quickRoom(code) {
+      changeRoom(code);
+    }
+
+    function randomRoom() {
+      const code = "EW-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      changeRoom(code);
+    }
+
+    function copyRoomCode() {
+      navigator.clipboard?.writeText(state.room);
+      addLog(`Đã copy mã phòng: ${state.room}`);
+      render();
+    }
+
+    function setRole(r) {
+      state.role = r;
+      saveState();
+      render();
+    }
+
+    function exportState() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.room.toLowerCase()}_base_v1_4.json`;
+      a.click();
+    }
+
+    function importState(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          state = { ...defaultState(), ...data, room: state.room };
+          addLog("Đã nạp dữ liệu từ file JSON.");
+          saveState();
+          render();
+        } catch (err) {
+          alert("File JSON không hợp lệ.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemo() {
+      if (state.role !== "DM") return;
+      if (!confirm("Reset toàn bộ dữ liệu phòng hiện tại về mặc định?")) return;
+      const r = state.room;
+      state = defaultState();
+      state.room = r;
+      saveState();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
